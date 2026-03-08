@@ -1,0 +1,33 @@
+.auth-card {
+    max-width: 550px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.header { text-align: center; margin-bottom: 2rem; }
+.medical-icon { 
+    font-size: 2rem; color: #2563eb; 
+    background: #eff6ff; width: 60px; height: 60px; 
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px; border-radius: 12px;
+}
+
+.error-msg {
+    color: #dc3545;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+hr { margin: 2rem 0; opacity: 0.1; }
+
+.section-paziente, .section-medico {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}

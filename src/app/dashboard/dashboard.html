@@ -1,0 +1,177 @@
+<div class="dashboard-container container-fluid py-4">
+    <header
+        class="d-flex justify-content-between align-items-center mb-4 p-3 bg-white rounded shadow-sm border-start border-primary border-4">
+        <div>
+            <h2 class="mb-0 fw-bold text-dark">Benvenuto, {{ nome_utente }}</h2>
+            <div class="mt-1">
+                <span class="badge rounded-pill" [class.bg-info]="ruolo === 'Medico'"
+                    [class.bg-primary]="ruolo === 'Paziente'">
+                    <i class="bi" [class.bi-person-badge]="ruolo === 'Medico'"
+                        [class.bi-person]="ruolo === 'Paziente'"></i>
+                    {{ ruolo }}
+                </span>
+                <span *ngIf="ruolo === 'Paziente' && esenzione_utente !== 'No'"
+                    class="badge bg-success rounded-pill ms-2">
+                    Esenzione: {{ esenzione_utente }}
+                </span>
+            </div>
+        </div>
+        <button class="btn btn-outline-danger shadow-sm px-4" (click)="logout()">
+            <i class="bi bi-box-arrow-right me-2"></i>Esci
+        </button>
+    </header>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm p-3 mb-4 border-0 rounded-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+                    <button class="btn btn-sm btn-outline-secondary rounded-circle" (click)="cambiaMese(-1)">◀</button>
+                    <h4 class="mb-0 fw-bold text-primary">{{ meseCorrente }} {{ annoCorrente }}</h4>
+                    <button class="btn btn-sm btn-outline-secondary rounded-circle" (click)="cambiaMese(1)">▶</button>
+                </div>
+
+                <div class="calendario-grid">
+                    <div *ngFor="let d of nomiGiorniSettimana"
+                        class="header-giorno text-center fw-bold text-muted small pb-2">
+                        {{d}}
+                    </div>
+                    <div *ngFor="let v of vuotiIniziali" class="cella-vuota"></div>
+                    <div *ngFor="let g of giorniMese" (click)="selezionaGiorno(g)" class="calendar-day"
+                        [class.selected]="giornoSelezionato === g">
+                        {{g}}
+                    </div>
+                </div>
+
+                @if(giornoSelezionato) {
+                <div class="mt-4 p-4 bg-light rounded-4 border-0 shadow-sm animate__animated animate__fadeIn">
+                    <h6 class="fw-bold mb-4 text-primary d-flex align-items-center">
+                        <i class="bi bi-calendar-check me-2"></i>
+                        {{ ruolo === 'Medico' ? 'Registra Appuntamento' : 'Prenota Nuova Visita' }} — {{
+                        giornoSelezionato }} {{ meseCorrente }}
+                    </h6>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="small fw-bold mb-1">Reparto / Area Medica</label>
+                            <select class="form-select shadow-sm" [(ngModel)]="booking.ID_Categoria"
+                                (change)="onCategoriaChange()"
+                                [disabled]="ruolo === 'Medico' && id_reparto_medico !== null">
+                                <option value="">Seleziona Reparto...</option>
+                                <option *ngFor="let c of categorie" [value]="c.ID">{{ c.Nome || c.nome }}</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="small fw-bold mb-1">Prestazione Specialistica</label>
+                            <select class="form-select shadow-sm" [(ngModel)]="booking.ID_Visita"
+                                [disabled]="!booking.ID_Categoria">
+                                <option value="">
+                                    {{ !booking.ID_Categoria ? 'Scegli prima un reparto...' : 'Seleziona il tipo di
+                                    visita...' }}
+                                </option>
+                                <option *ngFor="let v of visiteFiltrate" [value]="v.ID">{{ v.Visita || v.nome }}
+                                </option>
+                            </select>
+                        </div>
+
+                        @if(ruolo === 'Paziente') {
+                        <div class="col-md-6">
+                            <label class="small fw-bold mb-1">Specialista</label>
+                            <select class="form-select shadow-sm" [(ngModel)]="booking.ID_Medico"
+                                (change)="aggiornaOrariDisponibili()" [disabled]="!booking.ID_Visita">
+                                <option value="">Scegli lo specialista...</option>
+                                <option *ngFor="let m of mediciFiltrati" [value]="m.ID">Dr. {{ m.Nome }} {{ m.Cognome }}
+                                </option>
+                            </select>
+                        </div>
+                        }
+
+                        <div class="col-md-6">
+                            <label class="small fw-bold mb-1 text-primary">Orario Disponibile</label>
+                            <select class="form-select border-primary shadow-sm" [(ngModel)]="orarioSelezionato"
+                                [disabled]="!booking.ID_Medico && ruolo === 'Paziente'">
+                                <option value="">
+                                    {{ orariFiltrati.length > 0 ? 'Scegli l\'orario...' : 'Nessun orario disponibile' }}
+                                </option>
+                                <option *ngFor="let ora of orariFiltrati" [value]="ora">{{ ora }}</option>
+                            </select>
+                        </div>
+
+                        @if(ruolo === 'Medico') {
+                        <div class="col-md-6">
+                            <label class="small fw-bold mb-1 text-danger">Codice Fiscale Paziente</label>
+                            <input type="text" class="form-control shadow-sm border-danger-subtle"
+                                [(ngModel)]="booking.cfPaziente" placeholder="Inserisci il CF del paziente">
+                        </div>
+                        }
+
+                        <div class="col-12 text-end mt-4">
+                            <button class="btn btn-success px-5 py-2 fw-bold shadow-sm rounded-pill"
+                                (click)="inviaPrenotazione()" [disabled]="!orarioSelezionato || !booking.ID_Visita">
+                                <i class="bi bi-check2-circle me-2"></i>
+                                {{ ruolo === 'Medico' ? 'REGISTRA APPUNTAMENTO' : 'PROCEDI AL PAGAMENTO' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-dark text-white py-3 border-0 d-flex align-items-center">
+                    <i class="bi bi-list-check me-2"></i>
+                    <h5 class="mb-0 fw-bold">{{ ruolo === 'Medico' ? 'Agenda Pazienti' : 'I Miei Appuntamenti' }}</h5>
+                </div>
+                <div class="card-body p-3 bg-white">
+                    <div *ngFor="let p of prenotazioni"
+                        class="card mb-3 border-0 shadow-sm position-relative overflow-hidden"
+                        [ngClass]="{'border-start border-danger border-4': p.Pagato === 0, 'border-start border-success border-4': p.Pagato === 1}">
+
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-bold mb-1" [class.text-danger]="p.Pagato === 0">{{ p.Visita }}</h6>
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-calendar3 me-1"></i> {{ p.Data_prenotazione | date:'dd MMM yyyy
+                                        - HH:mm' }}
+                                    </p>
+                                    <p class="text-muted small mb-2">
+                                        <i class="bi bi-person-md me-1"></i> Medico: {{ p.nome_medico }}
+                                    </p>
+                                    <span *ngIf="p.Pagato === 0"
+                                        class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">
+                                        DA PAGARE
+                                    </span>
+                                    <span *ngIf="p.Pagato === 1"
+                                        class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                        PAGATO
+                                    </span>
+                                </div>
+
+                                <div class="d-flex flex-column gap-2">
+                                    <button (click)="disdici(p.ID_Paziente, p.Data_prenotazione, p.ID_Medico)"
+                                        class="btn btn-sm btn-outline-danger border-0"
+                                        style="line-height: 1; padding: 0.2rem 0.5rem;" title="Annulla">
+                                        <span style="font-size: 1.2rem; font-weight: bold;">&times;</span>
+                                    </button>
+
+                                    <button *ngIf="p.Pagato === 0 && ruolo === 'Paziente'" (click)="vaiAlPagamento(p)"
+                                        class="btn btn-sm btn-success shadow-sm rounded-pill px-3">
+                                        Paga
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="prenotazioni.length === 0" class="text-center py-5">
+                        <i class="bi bi-calendar-x display-4 text-muted opacity-25"></i>
+                        <p class="mt-3 text-muted">Nessun appuntamento in agenda</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

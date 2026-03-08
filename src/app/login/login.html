@@ -1,0 +1,49 @@
+<div class="auth-card">
+    <div class="header">
+        <div class="medical-icon">✚</div>
+        <h2>Accesso Portale</h2>
+        <p>Ospedale San Saverio</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit(f)" #f="ngForm">
+
+        <div class="mb-3">
+            <label class="form-label">Indirizzo Email</label>
+            <input type="email" name="email" [(ngModel)]="model.email" required
+                pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$" #email="ngModel" class="form-control"
+                placeholder="esempio@ospedale.it">
+
+            @if(email.invalid && email.dirty){
+            <div class="error-msg">
+                @if(email.errors?.["required"]){ <small>L'email è obbligatoria</small> }
+                @if(email.errors?.["pattern"]){ <small>Inserire un indirizzo email valido</small> }
+            </div>
+            }
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" [(ngModel)]="model.password" required minlength="4"
+                #password="ngModel" class="form-control" placeholder="••••••••">
+
+            @if(password.invalid && password.dirty){
+            <div class="error-msg">
+                @if(password.errors?.["required"]){ <small>La password è obbligatoria</small> }
+                @if(password.errors?.["minlength"]){ <small>La password deve avere almeno 4 caratteri</small> }
+            </div>
+            }
+        </div>
+
+        <div class="row gx-2">
+            <div class="col-12 mb-2">
+                <button type="submit" class="btn btn-primary w-100" [disabled]="f.invalid">
+                    Entra nel Sistema
+                </button>
+            </div>
+            <div class="col-12 text-center mt-2">
+                <span class="text-muted small">Non hai un account?</span>
+                <button type="button" class="btn btn-link btn-sm" (click)="goToRegister()">Registrati</button>
+            </div>
+        </div>
+    </form>
+</div>

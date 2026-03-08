@@ -1,0 +1,150 @@
+<div class="auth-card shadow-lg p-4 rounded bg-white">
+    <div class="header text-center mb-4">
+        <div class="medical-icon display-4 text-primary">✚</div>
+        <h2 class="fw-bold">Crea Account</h2>
+        <p class="text-muted">Seleziona il tuo profilo e compila i dati necessari</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit(f)" #f="ngForm">
+
+        <div class="mb-4 text-center">
+            <label class="form-label d-block fw-bold text-uppercase small">Tipo di profilo</label>
+            <div class="btn-group w-100 shadow-sm" role="group">
+                <input type="radio" class="btn-check" name="ruolo" id="rPaziente" [(ngModel)]="ruolo" value="Paziente"
+                    required #role="ngModel">
+                <label class="btn btn-outline-primary py-2" for="rPaziente">
+                    <i class="bi bi-person"></i> Paziente
+                </label>
+
+                <input type="radio" class="btn-check" name="ruolo" id="rMedico" [(ngModel)]="ruolo" value="Medico"
+                    required>
+                <label class="btn btn-outline-primary py-2" for="rMedico">
+                    <i class="bi bi-hospital"></i> Medico
+                </label>
+            </div>
+            @if(role.invalid && role.touched){
+            <div class="text-danger mt-1"><small>Seleziona un profilo per continuare</small></div>
+            }
+        </div>
+
+        <hr class="my-4">
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label small fw-bold">Nome</label>
+                <input type="text" name="nome" [(ngModel)]="model.nome" required minlength="2" #nome="ngModel"
+                    class="form-control shadow-sm" placeholder="Es. Mario">
+                @if(nome.invalid && (nome.dirty || nome.touched)){
+                <div class="text-danger small">
+                    @if(nome.errors?.["required"]){ <small>Il nome è obbligatorio</small> }
+                    @if(nome.errors?.["minlength"]){ <small>Minimo 2 caratteri</small> }
+                </div>
+                }
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label small fw-bold">Cognome</label>
+                <input type="text" name="cognome" [(ngModel)]="model.cognome" required minlength="2" #cognome="ngModel"
+                    class="form-control shadow-sm" placeholder="Es. Rossi">
+                @if(cognome.invalid && (cognome.dirty || cognome.touched)){
+                <div class="text-danger small">
+                    @if(cognome.errors?.["required"]){ <small>Il cognome è obbligatorio</small> }
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label small fw-bold">Email</label>
+            <input type="email" name="email" [(ngModel)]="model.email" required
+                pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$" #email="ngModel" class="form-control shadow-sm"
+                placeholder="mario.rossi@esempio.it">
+            @if(email.invalid && (email.dirty || email.touched)){
+            <div class="text-danger small">
+                @if(email.errors?.["required"]){ <small>Email obbligatoria</small> }
+                @if(email.errors?.["pattern"]){ <small>Formato email non valido</small> }
+            </div>
+            }
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label small fw-bold">Password</label>
+            <input type="password" name="password" [(ngModel)]="model.password" required minlength="6" #pass="ngModel"
+                class="form-control shadow-sm" placeholder="Scegli una password sicura">
+            @if(pass.invalid && (pass.dirty || pass.touched)){
+            <div class="text-danger small">
+                @if(pass.errors?.["required"]){ <small>Scegli una password</small> }
+                @if(pass.errors?.["minlength"]){ <small>Almeno 6 caratteri</small> }
+            </div>
+            }
+        </div>
+
+        @if(ruolo === 'Paziente'){
+        <div class="section-paziente p-3 border-0 rounded bg-light mb-4 shadow-sm">
+            <h6 class="fw-bold mb-3 text-primary border-bottom pb-2">Dati Paziente</h6>
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Codice Fiscale</label>
+                <input type="text" name="cf" [(ngModel)]="model.codice_fiscale" required
+                    pattern="^[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]$" #cf="ngModel" class="form-control"
+                    placeholder="RSSMRA80A01H501Z">
+                @if(cf.invalid && cf.dirty){
+                <div class="text-danger small"><small>Inserisci un Codice Fiscale valido (16 caratteri)</small></div>
+                }
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Data di Nascita</label>
+                <input type="date" name="dataN" [(ngModel)]="model.data_nascita" required #dataN="ngModel"
+                    class="form-control">
+                @if(dataN.invalid && dataN.touched){
+                <div class="text-danger small"><small>Data obbligatoria</small></div>
+                }
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-bold">Esenzione Sanitaria</label>
+                <select class="form-select" [(ngModel)]="model.esente" name="esente" required>
+                    <option value="No">Nessuna (0%)</option>
+                    <option value="50%">Disabilità (50%)</option>
+                    <option value="100%">Over 60 / Invalidità Totale (100%)</option>
+                </select>
+                <small class="text-muted mt-1 d-block">Il prezzo delle visite sarà calcolato in base a questa
+                    scelta.</small>
+            </div>
+        </div>
+        }
+
+        @if(ruolo === 'Medico'){
+        <div class="section-medico p-3 border-0 rounded bg-info-subtle mb-4 shadow-sm">
+            <h6 class="fw-bold mb-3 text-info border-bottom pb-2">Dati Professionali</h6>
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Reparto di Competenza</label>
+                <select name="reparto" [(ngModel)]="model.reparto" required #reparto="ngModel" class="form-select">
+                    <option value="" disabled selected>-- Seleziona Reparto --</option>
+                    <option *ngFor="let r of listaReparti" [value]="r.ID">
+                        {{ r.nome }}
+                    </option>
+                </select>
+
+                @if(reparto.invalid && reparto.touched){
+                <div class="text-danger small"><small>Seleziona un reparto per procedere</small></div>
+                }
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small fw-bold">Codice Fiscale Medico</label>
+                <input type="text" name="cfMedico" [(ngModel)]="model.codice_fiscale" required class="form-control"
+                    placeholder="RSSMRA80...">
+            </div>
+        </div>
+        }
+
+        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow mt-2" [disabled]="f.invalid || !ruolo">
+            REGISTRA ACCOUNT
+        </button>
+
+        <div class="text-center mt-4">
+            <p class="mb-0">Hai già un account?</p>
+            <button type="button" class="btn btn-link text-decoration-none fw-bold" (click)="goToLogin()">Accedi
+                Ora</button>
+        </div>
+
+    </form>
+</div>

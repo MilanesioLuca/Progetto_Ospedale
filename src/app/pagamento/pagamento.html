@@ -1,0 +1,118 @@
+<div class="payment-container container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0 text-center">Riepilogo Prenotazione</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Visita:</span>
+                        <strong class="text-dark text-end">{{ infoPrenotazione?.Visita ||
+                            infoPrenotazione?.ID_Visita_Nome }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Data e Ora:</span>
+                        <strong>{{ infoPrenotazione?.Data_prenotazione | date:'dd/MM/yyyy HH:mm' }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Causale:</span>
+                        <span class="text-muted small text-end">{{ causale }}</span>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="bg-light p-3 rounded mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Prezzo Standard:</span>
+                            <span>{{ prezzoBase.toFixed(2) }}€</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between text-success" *ngIf="scontoApplicato > 0">
+                            <span>Sconto Esenzione ({{scontoApplicato}}%):</span>
+                            <span>-{{ (prezzoBase * scontoApplicato / 100).toFixed(2) }}€</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                            <span class="fw-bold">TOTALE DA PAGARE:</span>
+                            <h3 class="text-primary mb-0 fw-bold">{{ prezzoFinale.toFixed(2) }}€</h3>
+                        </div>
+                    </div>
+
+                    <div *ngIf="prezzoFinale === 0" class="alert alert-success py-2 text-center small mb-0">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        Esenzione totale applicata. Nessun pagamento richiesto.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0" *ngIf="prezzoFinale > 0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Dati di Pagamento</h5>
+
+                    <form (ngSubmit)="confermaPagamento()" #paymentForm="ngForm">
+                        <div class="mb-3">
+                            <label class="small fw-bold">Intestatario Carta</label>
+                            <input type="text" class="form-control" name="intestatario"
+                                [(ngModel)]="cardData.intestatario" required placeholder="Mario Rossi">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="small fw-bold">IBAN / Numero Carta</label>
+                            <input type="text" class="form-control" name="iban" [(ngModel)]="cardData.iban" required
+                                placeholder="IT 00 X 00000 00000 000000000000">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="mb-3">
+                                    <label class="small fw-bold">Scadenza</label>
+                                    <input type="text" class="form-control" name="scadenza"
+                                        [(ngModel)]="cardData.scadenza" required placeholder="MM/AA">
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="mb-3">
+                                    <label class="small fw-bold">CVV</label>
+                                    <input type="password" class="form-control" name="cvv" [(ngModel)]="cardData.cvv"
+                                        required maxlength="3" placeholder="123">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold shadow-sm"
+                                [disabled]="!paymentForm.valid">
+                                CONFERMA E PAGA ORA
+                            </button>
+
+                            <button type="button" *ngIf="!infoPrenotazione?.giaEsistente" (click)="pagaDopo()"
+                                class="btn btn-outline-warning">
+                                Prenota e paga in clinica
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2" *ngIf="prezzoFinale === 0">
+                <button type="button" (click)="confermaPagamento()" class="btn btn-success btn-lg fw-bold shadow-sm">
+                    CONFERMA REGISTRAZIONE GRATUITA
+                </button>
+            </div>
+
+            <div class="text-center mt-3">
+                <button type="button" class="btn btn-link text-muted text-decoration-none" (click)="annulla()">
+                    <i class="bi bi-arrow-left"></i> Annulla e torna alla dashboard
+                </button>
+            </div>
+
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <i class="bi bi-shield-lock-fill text-success"></i>
+                    Transazione sicura e criptata SSL.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,285 @@
+<div class="admin-container p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary"><i class="bi bi-shield-lock-fill"></i> Pannello Amministratore</h2>
+            <p class="text-muted">Benvenuto, {{ nomeAdmin }}. Gestione totale autorizzazioni e prenotazioni.</p>
+        </div>
+        <button class="btn btn-outline-danger shadow-sm" (click)="logout()">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </button>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-info text-white p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-uppercase">Medici in Attesa</small>
+                        <h3 class="fw-bold mb-0">{{ mediciDaApprovare.length }}</h3>
+                    </div>
+                    <i class="bi bi-person-badge display-6 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-white p-3 border-start border-primary border-4">
+                <small class="text-muted text-uppercase">Reparti Attivi</small>
+                <h3 class="fw-bold mb-0">{{ listaCategorie.length }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-5 overflow-hidden">
+        <div class="card-header bg-primary text-white py-3">
+            <h5 class="mb-0"><i class="bi bi-plus-circle-fill me-2"></i> Registra Prenotazione per Terzi</h5>
+        </div>
+        <div class="card-body bg-light">
+            <form (ngSubmit)="creaPrenotazioneAdmin()" #prenoForm="ngForm" class="row g-3">
+
+                <div class="col-md-12 mb-2">
+                    <label class="small fw-bold mb-1 text-primary">Seleziona Paziente</label>
+                    <select class="form-select shadow-sm border-primary" [(ngModel)]="nuovaPreno.ID_Paziente"
+                        name="paziente" required>
+                        <option value="">Scegli il paziente...</option>
+                        <option *ngFor="let p of pazienti" [value]="p.ID">
+                            {{ p.Cognome }} {{ p.Nome }} ({{ p.Codice_Fiscale }})
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-secondary">Reparto / Categoria</label>
+                    <select class="form-select shadow-sm" [(ngModel)]="nuovaPreno.ID_Categoria" name="categoria"
+                        required (change)="filtraPerReparto()">
+                        <option value="" disabled selected>Seleziona Reparto...</option>
+                        <option *ngFor="let c of listaCategorie" [value]="c.ID">{{ c.nome || c.Nome }}</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-secondary">Medico Specialista</label>
+                    <select class="form-select shadow-sm" [(ngModel)]="nuovaPreno.ID_Medico" name="medico" required
+                        [disabled]="!nuovaPreno.ID_Categoria" (change)="aggiornaOrari()">
+                        <option value="" disabled selected>Scegli Medico...</option>
+                        <option *ngFor="let m of mediciFiltrati" [value]="m.ID">Dr. {{ m.Cognome }} {{ m.Nome }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-secondary">Prestazione / Visita</label>
+                    <select class="form-select shadow-sm" [(ngModel)]="nuovaPreno.ID_Visita" name="visita" required
+                        [disabled]="!nuovaPreno.ID_Categoria">
+                        <option value="" disabled selected>Scegli Visita...</option>
+                        <option *ngFor="let v of visiteFiltrate" [value]="v.ID">{{ v.nome || v.Visita }}</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-secondary">Data e Ora</label>
+                    <div class="input-group shadow-sm">
+                        <input type="date" class="form-control" [(ngModel)]="nuovaPreno.data" name="data" required
+                            (change)="aggiornaOrari()">
+                        <select class="form-select" [(ngModel)]="nuovaPreno.ora" name="ora" required
+                            [disabled]="!nuovaPreno.data || !nuovaPreno.ID_Medico">
+                            <option value="">Scegli Orario...</option>
+                            <option *ngFor="let h of orariFiltrati" [value]="h">{{ h }}</option>
+                        </select>
+                    </div>
+                    <small class="text-muted" *ngIf="nuovaPreno.data && orariFiltrati.length === 0">
+                        Nessun orario disponibile per questo medico nella data scelta.
+                    </small>
+                </div>
+
+                <div class="col-md-6 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100 fw-bold shadow-sm py-2"
+                        [disabled]="!prenoForm.valid || orariFiltrati.length === 0">
+                        <i class="bi bi-calendar-check me-2"></i> CONFERMA PRENOTAZIONE
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="mb-0 fw-bold text-warning"><i class="bi bi-person-plus"></i> Medici da Approvare</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-3">Medico</th>
+                                    <th>Reparto</th>
+                                    <th class="text-center">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let medico of mediciDaApprovare">
+                                    <td class="ps-3">
+                                        <div class="fw-bold">Dr. {{ medico.Cognome }} {{ medico.Nome }}</div>
+                                        <small class="text-muted">{{ medico.Email }}</small>
+                                    </td>
+                                    <td><span class="badge bg-light text-primary border border-primary">{{
+                                            medico.Reparto }}</span></td>
+                                    <td class="text-center">
+                                        <button class="btn btn-success btn-sm me-1"
+                                            (click)="gestisciMedico(medico.ID, 'approva')">
+                                            <i class="bi bi-check">Approva</i>
+                                        </button>
+                                        <button class="btn btn-danger btn-sm"
+                                            (click)="gestisciMedico(medico.ID, 'rifiuta')">
+                                            <i class="bi bi-x">Rifiuta</i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="mediciDaApprovare.length === 0">
+                                    <td colspan="3" class="text-center py-4 text-muted">Nessuna richiesta in attesa.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-12 mt-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2"></i> Gestione Medici Attivi</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">Nominativo</th>
+                                    <th>Specializzazione / Reparto</th>
+                                    <th>Email Contatto</th>
+                                    <th class="text-center">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let m of listaMediciGestione">
+                                    <td class="ps-3">
+                                        <div class="fw-bold text-primary">Dr. {{ m.Cognome }} {{ m.Nome }}</div>
+                                        <small class="text-muted">ID Medico: #{{ m.ID }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-outline-primary border border-primary text-primary">
+                                            {{ m.NomeReparto || m.RepartoID }}
+                                        </span>
+                                    </td>
+                                    <td>{{ m.Email }}</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-outline-danger btn-sm" (click)="eliminaMedico(m.ID)">
+                                            <i class="bi bi-person-x-fill me-1"></i> Elimina Medico
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="listaMediciGestione.length === 0">
+                                    <td colspan="4" class="text-center py-4 text-muted">Nessun medico attivo nel
+                                        database.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm p-3">
+                    <h5 class="border-bottom pb-2"><i class="bi bi-folder-plus"></i> Nuovo Reparto</h5>
+                    <div class="input-group">
+                        <input type="text" class="form-control" [(ngModel)]="nuovoRepartoNome"
+                            placeholder="Esempio: Radiologia">
+                        <button class="btn btn-primary" (click)="aggiungiReparto()">Aggiungi</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm p-3">
+                    <h5 class="border-bottom pb-2"><i class="bi bi-file-earmark-plus"></i> Nuova Visita</h5>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <select class="form-select" [(ngModel)]="nuovaVisita.id_categoria">
+                                <option value="" disabled selected>Seleziona Reparto</option>
+                                <option *ngFor="let c of listaCategorie" [value]="c.ID">{{c.nome}}</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <div class="input-group">
+                                <input type="text" class="form-control" [(ngModel)]="nuovaVisita.nome"
+                                    placeholder="Esempio: TAC">
+                                <button class="btn btn-success" (click)="aggiungiVisita()">Aggiungi</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-12">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-calendar3"></i> Registro Prenotazioni</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-3">Paziente</th>
+                                    <th>Dettagli Visita</th>
+                                    <th>Data</th>
+                                    <th>Stato</th>
+                                    <th class="text-center">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let p of tutteLePrenotazioni">
+                                    <td class="ps-3">
+                                        <div class="fw-bold text-capitalize">{{ p.Cognome }} {{ p.Nome }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="small"><strong>Med:</strong> Dr. {{ p.nome_medico }}</div>
+                                        <div class="small text-primary"><strong>Vis:</strong> {{ p.Visita }}</div>
+                                    </td>
+                                    <td>{{ p.Data_prenotazione }}</td>
+                                    <td>
+                                        <span class="badge" [ngClass]="p.Pagato ? 'bg-success' : 'bg-danger'">
+                                            {{ p.Pagato ? 'Pagato' : 'In attesa' }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            <button *ngIf="!p.Pagato" class="btn btn-outline-success btn-sm"
+                                                (click)="segnaComePagato(p)" title="Segna come pagato">
+                                                <i class="bi bi-cash-stack">Paga</i>
+                                            </button>
+
+                                            <button class="btn btn-outline-danger btn-sm"
+                                                (click)="eliminaPrenotazione(p)" title="Elimina">
+                                                <i class="bi bi-trash">Elimina</i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="tutteLePrenotazioni.length === 0">
+                                    <td colspan="5" class="text-center py-4 text-muted">Nessuna prenotazione presente.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
